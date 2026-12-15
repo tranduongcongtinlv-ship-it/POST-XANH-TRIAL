@@ -1,0 +1,30 @@
+name: Bat dau dung thu
+on:
+  workflow_dispatch:
+    inputs:
+      device_hash:
+        description: SHA-256 cua ma may
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: trial-${{ inputs.device_hash }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ghi gio
+        run: python tools/trial/start_trial.py --hash "${{ inputs.device_hash }}"
+      - name: Luu
+        run: |
+          git config user.name "postxanh-trial"
+          git config user.email "trial@users.noreply.github.com"
+          git add trials
+          git diff --cached --quiet || git commit -m "Bat dau dung thu"
+          git push
